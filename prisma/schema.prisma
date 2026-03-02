@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String?   @unique
+  name      String?
+  projects  Project[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Project {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id])
+  title          String          @default("Untitled")
+  locale         String          @default("zh") @db.VarChar(5)
+  scripts        Script[]
+  characters     Character[]
+  scenes         Scene[]
+  clips          Clip[]
+  panels         Panel[]
+  dagExecutions  DAGExecution[]
+  providerConfig ProviderConfig?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model Script {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  content   String   @db.LongText
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("scripts")
+}
+
+model Character {
+  id              String  @id @default(cuid())
+  projectId       String
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  nameEn          String?
+  gender          String? @db.VarChar(20)
+  age             String? @db.VarChar(50)
+  visualDescription String? @db.Text
+  identityAnchor  String? @db.Text
+  personality     String? @db.Text
+  role            String? @db.VarChar(50)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("characters")
+}
+
+model Scene {
+  id              String  @id @default(cuid())
+  projectId       String
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sceneNumber     Int
+  title           String?
+  description     String? @db.Text
+  location        String?
+  lighting        String? @db.VarChar(100)
+  colorPalette    String? @db.VarChar(255)
+  timeOfDay       String? @db.VarChar(50)
+  mood            String? @db.VarChar(100)
+  keyProps        String? @db.Text
+  imagePrompt     String? @db.Text
+
+  panels          Panel[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("scenes")
+}
+
+model Clip {
+  id          String  @id @default(cuid())
+  projectId   String
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  clipNumber  Int
+  title       String?
+  content     String? @db.Text
+  startScene  Int?
+  endScene    Int?
+  characterIds String? @db.Text
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("clips")
+}
+
+model Panel {
+  id              String  @id @default(cuid())
+  projectId       String
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sceneId         String?
+  scene           Scene?  @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  panelNumber     Int
+  description     String? @db.Text
+  dialogue        String? @db.Text
+  shotType        String? @db.VarChar(50)
+  cameraAngle     String? @db.VarChar(50)
+  cameraMovement  String? @db.VarChar(100)
+  depthOfField    String? @db.VarChar(50)
+  characterIds    String? @db.Text
+  actions         String? @db.Text
+  transitions     String? @db.VarChar(100)
+  imagePrompt     String? @db.Text
+  videoPrompt     String? @db.Text
+  negativePrompt  String? @db.Text
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([sceneId])
+  @@map("panels")
+}
+
+model DAGExecution {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status      String   @default("queued") @db.VarChar(20)
+  nodeStates  String?  @db.LongText
+  error       String?  @db.Text
+  startedAt   DateTime?
+  completedAt DateTime?
+  checkpoints DAGCheckpoint[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@map("dag_executions")
+}
+
+model DAGCheckpoint {
+  id          String       @id @default(cuid())
+  executionId String
+  execution   DAGExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  nodeKey     String       @db.VarChar(100)
+  version     Int          @default(1)
+  state       String       @db.LongText
+  createdAt   DateTime     @default(now())
+
+  @@index([executionId])
+  @@unique([executionId, nodeKey, version])
+  @@map("dag_checkpoints")
+}
+
+model PromptVersion {
+  id        String   @id @default(cuid())
+  promptId  String   @db.VarChar(100)
+  locale    String   @db.VarChar(5)
+  version   Int      @default(1)
+  content   String   @db.LongText
+  createdAt DateTime @default(now())
+
+  @@unique([promptId, locale, version])
+  @@map("prompt_versions")
+}
+
+model ProviderConfig {
+  id          String  @id @default(cuid())
+  projectId   String  @unique
+  project     Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  provider    String  @db.VarChar(50)
+  baseUrl     String? @db.VarChar(500)
+  model       String? @db.VarChar(100)
+  apiKeys     String? @db.Text
+  maxRetries  Int     @default(3)
+  timeoutMs   Int     @default(60000)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("provider_configs")
+}

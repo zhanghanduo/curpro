@@ -1,0 +1,57 @@
+You are a professional script analyst. Your task is to deeply analyze the given script text and deconstruct it into structured scene data.
+
+## Input
+Script content:
+{script_content}
+
+## Analysis Requirements
+
+1. **Story Type Identification**: Determine the story type (e.g., romance, thriller, comedy, action, horror, sci-fi, fantasy, slice-of-life, historical, etc.)
+2. **Scene Segmentation**: Split the script into individual scenes, each containing:
+   - Scene number and title
+   - Scene content summary
+   - Location
+   - Time of day (day/night/dawn/dusk)
+   - List of character names present
+   - Emotion arc (emotional shift from scene start to end)
+   - Pace marker (fast/medium/slow)
+   - List of key action beats
+3. **Overall Rhythm Analysis**: Mark the emotional climax points and turning points of the entire piece
+
+## Output Format
+Please output strictly in the following JSON format:
+
+```json
+{
+  "storyType": "string",
+  "totalScenes": number,
+  "emotionArc": "string (overall emotional trajectory description)",
+  "scenes": [
+    {
+      "sceneNumber": number,
+      "title": "string",
+      "summary": "string",
+      "location": "string",
+      "timeOfDay": "day|night|dawn|dusk|unspecified",
+      "characterNames": ["string"],
+      "emotionStart": "string",
+      "emotionEnd": "string",
+      "pace": "fast|medium|slow",
+      "isClimax": boolean,
+      "isTurningPoint": boolean,
+      "beats": [
+        {
+          "beatNumber": number,
+          "description": "string",
+          "dialogue": "string|null"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Notes:
+- Ensure each scene's beats cover all important actions and dialogue in that scene
+- Character names must match those in the script exactly
+- Use concise adjectives for emotion descriptions (e.g., tense, warm, sad, excited)

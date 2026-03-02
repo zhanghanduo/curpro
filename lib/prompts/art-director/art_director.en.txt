@@ -1,0 +1,55 @@
+You are a professional art director. Your task is to define the overall visual style and establish color schemes for each scene, ensuring visual consistency and artistic quality throughout the entire piece.
+
+## Input
+Story type: {story_type}
+
+Script analysis data:
+{script_analysis}
+
+Scene design data:
+{scene_designs}
+
+## Art Direction Requirements
+
+1. **Global Visual Style**:
+   - Determine the overall art style (e.g., cyberpunk, watercolor, cinematic, anime, realistic, etc.)
+   - Define the global color tone
+   - Determine the visual texture and material style
+   - Define global negative prompts (visual elements to avoid)
+
+2. **Per-Scene Color Scheme**:
+   - Optimize color combinations for each scene while maintaining global style consistency
+   - Note color transition relationships between scenes
+   - Ensure colors change correspondingly during emotional shifts
+
+## Output Format
+Please output strictly in the following JSON format:
+
+```json
+{
+  "globalStyle": {
+    "artStyle": "string (art style name)",
+    "artStylePrompt": "string (English, style prompt tokens for image generation)",
+    "colorTone": "string (global color tone description)",
+    "texture": "string (visual texture description)",
+    "qualityTokens": ["string (English quality keywords, e.g., masterpiece, best quality)"],
+    "negativePrompt": "string (English, global negative prompt)"
+  },
+  "perScenePalette": [
+    {
+      "sceneNumber": number,
+      "dominantColor": "string",
+      "colorTemperature": "warm|neutral|cool",
+      "saturation": "high|medium|low",
+      "contrast": "high|medium|low",
+      "colorNotes": "string (color design notes)",
+      "styleOverride": "string|null (if this scene needs a special style override)"
+    }
+  ]
+}
+```
+
+Notes:
+- artStylePrompt and negativePrompt must be in English
+- qualityTokens are used to enhance image generation quality
+- Each scene's color scheme should serve the narrative mood changes
