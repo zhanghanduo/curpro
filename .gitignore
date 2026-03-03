@@ -7,3 +7,5 @@ logs/
 *.log
 tsconfig.tsbuildinfo
 next-env.d.ts
+output/
+
